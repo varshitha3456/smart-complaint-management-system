@@ -1,3 +1,7 @@
+// ============================================================
+// REPLACE: models/Complaint.js  (full file)
+// ============================================================
+
 const mongoose = require('mongoose');
 
 const statusHistorySchema = new mongoose.Schema({
@@ -31,6 +35,19 @@ const feedbackSchema = new mongoose.Schema({
   }
 });
 
+// ── NEW: escalation sub-doc ───────────────────────────────────────────────────
+const escalationSchema = new mongoose.Schema({
+  // Student → SuperAdmin
+  studentEscalated: { type: Boolean, default: false },
+  studentEscalateMessage: { type: String, default: '' },
+  studentEscalatedAt: { type: Date },
+
+  // SuperAdmin → Dept Admin
+  warnedBySuperAdmin: { type: Boolean, default: false },
+  warnMessage: { type: String, default: '' },
+  warnedAt: { type: Date }
+}, { _id: false });
+
 const complaintSchema = new mongoose.Schema({
   user: {
     type: mongoose.Schema.Types.ObjectId,
@@ -62,7 +79,16 @@ const complaintSchema = new mongoose.Schema({
     default: ''
   },
   statusHistory: [statusHistorySchema],
-  feedback: feedbackSchema
+  feedback: feedbackSchema,
+  archived: {
+    type: Boolean,
+    default: false
+  },
+  // ── NEW field ──────────────────────────────────────────────────────────────
+  escalation: {
+    type: escalationSchema,
+    default: () => ({})
+  }
 }, { timestamps: true });
 
 module.exports = mongoose.model('Complaint', complaintSchema);
